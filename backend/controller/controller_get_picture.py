@@ -2,9 +2,11 @@
 
 from typing import ClassVar
 
-from fastapi import APIRouter, Path
+from fastapi import APIRouter, Path, Response
 
-from backend.service.get_picture_service import GetPictureService
+from backend.service.service_get_picture import GetPictureService
+from backend.utils.api_response import ApiResponse
+from backend.utils.api_envelope import send
 
 
 class GetPictureController:
@@ -17,9 +19,13 @@ class GetPictureController:
         GetPictureController._service = service
 
     @staticmethod
-    @router.get("/pictures/{picture_id}", tags=["pictures"])
+    @router.get(
+        "/pictures/{picture_id}",
+        tags=["pictures"],
+        response_model=ApiResponse[dict[str, int | str]],
+    )
     async def get_picture(
         picture_id: int = Path(gt=0),
-    ) -> dict[str, int | str] | None:
+    ) -> ApiResponse[dict[str, int | str]] | Response:
         """Return the requested picture metadata, if it exists."""
-        return GetPictureController._service.get_picture(picture_id)
+        return send(GetPictureController._service.get_picture(picture_id))
