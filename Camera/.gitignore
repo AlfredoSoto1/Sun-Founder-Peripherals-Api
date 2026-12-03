@@ -1,0 +1,10 @@
+# Camera capture outputs
+/captures/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Virtual environments
+.venv/
+venv/
