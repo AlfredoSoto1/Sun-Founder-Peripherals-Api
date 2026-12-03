@@ -35,6 +35,18 @@ python -m uvicorn backend.main:app --reload
 
 The API is available at <http://127.0.0.1:8000>. Interactive API documentation is available at <http://127.0.0.1:8000/docs>.
 
+### Raspberry Pi 5 GPIO setup
+
+On Raspberry Pi OS, install the native build prerequisites for `lgpio` before installing the Python requirements:
+
+```bash
+sudo apt update
+sudo apt install python3-dev swig liblgpio-dev
+python -m pip install -r requirements.txt
+```
+
+The hardware module configures GPIO Zero to use the `lgpio` pin factory. Call `configure_gpio()` before creating GPIO devices. Raspberry Pi OS provides GPIO Zero, and GPIO Zero documents `lgpio` as the working pin factory for Raspberry Pi 5.
+
 ## Run from VS Code
 
 1. Open this project folder in VS Code.

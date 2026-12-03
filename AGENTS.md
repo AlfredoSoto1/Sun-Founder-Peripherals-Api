@@ -1,5 +1,10 @@
 # Repository conventions
 
+## Hardware layer
+
+- Keep Raspberry Pi GPIO and peripheral calls in `backend/hardware/` modules named `hw_*.py`.
+- Call hardware operations from services; controllers and repositories must not access hardware directly.
+
 ## Repository layer
 
 - Keep all SQL execution in the repository layer; other layers must call repository methods instead of accessing the database directly.
