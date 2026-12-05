@@ -7,27 +7,6 @@ Successful response:
   "data": {
     "courseId": 42
   },
-  "meta": {
-  },
-  "error": null
-}
-```
-
-Paginated response:
-```json
-{
-  "status": "success",
-  "data": [
-    {
-      "courseId": 42
-    }
-  ],
-  "meta": {
-    "limit": 1,
-    "pageIndex": 0,
-    "total": 2,
-    "remaining": 1
-  },
   "error": null
 }
 ```
@@ -37,8 +16,6 @@ Error response:
 {
   "status": "error",
   "data": null,
-  "meta": {
-  },
   "error": {
     "code": 404,
     "message": "Course not found"
@@ -50,23 +27,13 @@ Error response:
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Generic, Literal, NotRequired, TypedDict, TypeVar
+from typing import Generic, Literal, TypeVar
 
-from pydantic import BaseModel, ConfigDict, Field, model_serializer
+from pydantic import BaseModel, Field
 
 from backend.dtos.dto_base import ApiDTO
 
 T = TypeVar("T")
-
-
-# Keep the generated API schema limited to metadata fields that can appear.
-class MetaEnvelopeOutput(TypedDict):
-    """Page metadata keys included only when their values are set."""
-
-    limit: NotRequired[int]
-    pageIndex: NotRequired[int]
-    total: NotRequired[int]
-    remaining: NotRequired[int]
 
 
 class ErrorInfo(BaseModel):
@@ -86,7 +53,7 @@ class ErrorInfo(BaseModel):
 
 
 class ApiResponse(BaseModel, Generic[T]):
-    """Standard response wrapper: status, data, metadata, and optional error."""
+    """Standard response wrapper: status, data, and optional error."""
 
     status: Literal["success", "error"]
     data: T | None = None

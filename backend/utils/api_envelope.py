@@ -2,7 +2,7 @@
 
 from typing import TypeVar
 
-from fastapi.responses import JSONResponse, Response
+from fastapi.responses import JSONResponse
 
 from backend.utils.api_error import AppError
 from backend.utils.api_response import ApiResponse, ErrorInfo
@@ -11,10 +11,14 @@ from backend.utils.api_result import Result
 T = TypeVar("T")
 
 
-def send(result: Result[T, AppError]) -> ApiResponse[T] | Response:
-    """Return a success envelope or an error envelope with its HTTP status."""
+def send(result: Result[T, AppError]) -> JSONResponse:
+    """Return the success or error envelope as an HTTP JSON response."""
     if result.is_success:
-        return ApiResponse(status="success", data=result.value)
+        payload = ApiResponse(status="success", data=result.value)
+        return JSONResponse(
+            status_code=200,
+            content=payload.model_dump(mode="json"),
+        )
 
     error = result.error
     payload = ApiResponse(

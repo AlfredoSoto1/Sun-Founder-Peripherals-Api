@@ -35,6 +35,10 @@ python -m uvicorn backend.main:app --reload
 
 The API is available at <http://127.0.0.1:8000>. Interactive API documentation is available at <http://127.0.0.1:8000/docs>.
 
+### Session ownership
+
+The API allows one client IP to hold the active session at a time. `POST /sessions/acquire` succeeds only when no IP currently owns the session; another acquire request receives `401 Unauthorized`, including one from the current owner. `GET /pictures/{picture_id}` and `DELETE /sessions/drop` require the request IP to own the active session. Requests from other IPs, requests without a client IP, and drops when no session is active receive `401 Unauthorized`.
+
 ### Raspberry Pi 5 GPIO setup
 
 On Raspberry Pi OS, install the native build prerequisites for `lgpio` before installing the Python requirements:

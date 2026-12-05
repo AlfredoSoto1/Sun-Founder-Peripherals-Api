@@ -48,14 +48,48 @@ class SessionRepository:
         finally:
             connection.close()
 
+    def has_active_session(self) -> bool:
+        """Return whether the singleton session slot currently has an owner."""
+        find_active_session_query = """
+            SELECT 1
+            FROM active_session
+            WHERE id = 1
+        """
+        connection = self._database.get_connection()
+        try:
+            row = connection.execute(find_active_session_query).fetchone()
+            return row is not None
+        finally:
+            connection.close()
+
+    def is_owned_by(self, ip_address: str) -> bool:
+        """Return whether the active session belongs to the given IP."""
+        find_session_owner_query = """
+            SELECT 1
+            FROM active_session
+            WHERE id = 1
+                AND ip_address = :ip_address
+        """
+        connection = self._database.get_connection()
+        try:
+            row = connection.execute(
+                find_session_owner_query,
+                {"ip_address": ip_address},
+            ).fetchone()
+            return row is not None
+        finally:
+            connection.close()
+
     def acquire(self, ip_address: str) -> bool:
-        """Acquire the session for this IP if the slot is free or already owned."""
+        """Acquire the session only if the singleton slot is empty."""
         acquire_session_query = """
             INSERT INTO active_session (id, ip_address)
-            VALUES (1, :ip_address)
-            ON CONFLICT (id) DO UPDATE
-            SET ip_address = excluded.ip_address
-            WHERE active_session.ip_address = excluded.ip_address
+            SELECT 1, :ip_address
+            WHERE NOT EXISTS (
+                SELECT 1
+                FROM active_session
+                WHERE id = 1
+            )
             RETURNING ip_address
         """
         connection = self._database.get_connection()

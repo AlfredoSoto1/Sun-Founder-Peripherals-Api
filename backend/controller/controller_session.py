@@ -2,12 +2,14 @@
 
 from typing import ClassVar
 
-from fastapi import APIRouter, Request, Response
+from fastapi import APIRouter, Depends, Request, Response
 
+from backend.middleware.middleware_session import (
+    require_session_owner,
+    require_unacquired_session,
+)
 from backend.service.service_session import SessionService
-from backend.utils.api_error import AppError
 from backend.utils.api_response import ApiResponse
-from backend.utils.api_result import Result
 from backend.utils.api_envelope import send
 
 
@@ -24,20 +26,15 @@ class SessionController:
     @router.post(
         "/sessions/acquire",
         tags=["sessions"],
-        response_model=ApiResponse[dict[str, str | bool]],
+        response_model=ApiResponse[dict[str, bool]],
+        responses={401: {"description": "The session slot is already occupied."}},
+        dependencies=[Depends(require_unacquired_session)],
     )
     def acquire_session(
         request: Request,
-    ) -> ApiResponse[dict[str, str | bool]] | Response:
+    ) -> ApiResponse[dict[str, bool]] | Response:
         """Acquire the singleton session for the requesting client's IP."""
-        if request.client is None:
-            return send(
-                Result.fail(
-                    AppError.bad_request("Client IP address is unavailable.")
-                )
-            )
-
-        client_ip = request.client.host
+        client_ip = request.state.client_ip
         return send(SessionController._service.acquire(client_ip))
 
     @staticmethod
@@ -45,14 +42,9 @@ class SessionController:
         "/sessions/drop",
         tags=["sessions"],
         response_model=ApiResponse[dict[str, bool]],
+        responses={401: {"description": "The client IP does not own the session."}},
+        dependencies=[Depends(require_session_owner)],
     )
     def drop_session(request: Request) -> ApiResponse[dict[str, bool]] | Response:
         """Drop the active session owned by the requesting client's IP."""
-        if request.client is None:
-            return send(
-                Result.fail(
-                    AppError.bad_request("Client IP address is unavailable.")
-                )
-            )
-
-        return send(SessionController._service.drop(request.client.host))
+        return send(SessionController._service.drop(request.state.client_ip))
