@@ -39,6 +39,10 @@ The API is available at <http://127.0.0.1:8000>. Interactive API documentation i
 
 The API allows one client IP to hold the active session at a time. `POST /sessions/acquire` succeeds only when no IP currently owns the session; another acquire request receives `401 Unauthorized`, including one from the current owner. `GET /pictures/{picture_id}` and `DELETE /sessions/drop` require the request IP to own the active session. Requests from other IPs, requests without a client IP, and drops when no session is active receive `401 Unauthorized`.
 
+### Peripheral endpoints
+
+All peripheral endpoints require the active session owner. Camera image retrieval is `GET /pictures/{picture_id}`. Robot operations are `POST /robot/reset` and `POST /robot/coordinates` with an `x` and `y` JSON body. Read the ultrasonic sensor with `GET /ultrasonic/read`; set an active buzzer with `PUT /buzzer` and an `active` boolean JSON body; open and close the servo gate with `POST /gate/open` and `POST /gate/close`. The hardware routes return `503 Service Unavailable` until their Raspberry Pi GPIO adapters are configured.
+
 ### Raspberry Pi 5 GPIO setup
 
 On Raspberry Pi OS, install the native build prerequisites for `lgpio` before installing the Python requirements:

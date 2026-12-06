@@ -1,8 +1,8 @@
-"""In-memory placeholder data source for pictures."""
+"""In-memory placeholder data source for camera images."""
 
 
-class GetPictureRepository:
-    """Provide a single dummy picture until persistent storage is added."""
+class CameraRepository:
+    """Provide a single placeholder image until camera capture is added."""
 
     def get_picture(self, picture_id: int) -> dict[str, int | str] | None:
         """Return dummy picture metadata for ID 1."""

@@ -1,14 +1,14 @@
-"""Business logic for retrieving pictures."""
+"""Business logic for camera image retrieval."""
 
-from backend.repository.repository_get_picture import GetPictureRepository
+from backend.repository.repository_camera import CameraRepository
 from backend.utils.api_error import AppError
 from backend.utils.api_result import Result
 
 
-class GetPictureService:
-    """Coordinate picture retrieval."""
+class CameraService:
+    """Coordinate camera image retrieval."""
 
-    def __init__(self, repository: GetPictureRepository) -> None:
+    def __init__(self, repository: CameraRepository) -> None:
         self._repository = repository
 
     def get_picture(self, picture_id: int) -> Result[dict[str, int | str], AppError]:

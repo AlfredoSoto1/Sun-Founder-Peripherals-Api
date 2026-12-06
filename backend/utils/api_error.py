@@ -19,6 +19,7 @@ class AppErrorKind(str, Enum):
     UNKNOWN = "unknown"
     FORBIDDEN = "forbidden"
     TOO_MANY_REQUESTS = "too_many_requests"
+    SERVICE_UNAVAILABLE = "service_unavailable"
 
 
 _STATUS_CODES: dict[AppErrorKind, int] = {
@@ -32,6 +33,7 @@ _STATUS_CODES: dict[AppErrorKind, int] = {
     AppErrorKind.UNKNOWN: 500,
     AppErrorKind.FORBIDDEN: 403,
     AppErrorKind.TOO_MANY_REQUESTS: 429,
+    AppErrorKind.SERVICE_UNAVAILABLE: 503,
 }
 
 
@@ -92,3 +94,10 @@ class AppError:
     @classmethod
     def too_many_requests(cls, message: str = "Too many requests.") -> AppError:
         return cls(AppErrorKind.TOO_MANY_REQUESTS, message)
+
+    @classmethod
+    def service_unavailable(
+        cls,
+        message: str = "The service is temporarily unavailable.",
+    ) -> AppError:
+        return cls(AppErrorKind.SERVICE_UNAVAILABLE, message)
