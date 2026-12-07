@@ -1,3 +1,5 @@
 fastapi[standard]
 gpiozero
 lgpio; sys_platform == "linux" and (platform_machine == "aarch64" or platform_machine == "armv7l")
+opencv-python-headless
+numpy

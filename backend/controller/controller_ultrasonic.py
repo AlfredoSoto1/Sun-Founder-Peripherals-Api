@@ -21,11 +21,16 @@ class UltrasonicController:
 
     @staticmethod
     @router.get(
-        "/ultrasonic/read",
+        "/sensors/ultrasonic/{sensor_id}",
         tags=["ultrasonic"],
-        response_model=ApiResponse[dict[str, float]],
-        responses={503: {"description": "Ultrasonic hardware is not configured."}},
+        response_model=ApiResponse[dict[str, int | float]],
+        responses={
+            404: {"description": "The ultrasonic sensor ID is invalid."},
+            503: {"description": "Ultrasonic hardware is not configured."},
+        },
     )
-    def read_ultrasonic_sensor() -> ApiResponse[dict[str, float]] | Response:
-        """Return the latest ultrasonic distance in centimeters."""
-        return send(UltrasonicController._service.read_distance())
+    def read_ultrasonic_sensor(
+        sensor_id: int,
+    ) -> ApiResponse[dict[str, int | float]] | Response:
+        """Return one sensor's latest distance in centimeters."""
+        return send(UltrasonicController._service.read_distance(sensor_id))

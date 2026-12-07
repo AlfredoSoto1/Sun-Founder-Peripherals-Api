@@ -1,12 +1,11 @@
-"""Expose the camera image endpoint."""
+"""Expose the on-demand camera capture endpoint."""
 
 from typing import ClassVar
 
-from fastapi import APIRouter, Depends, Path, Response
+from fastapi import APIRouter, Depends, Response
 
 from backend.middleware.middleware_session import require_session_owner
 from backend.service.service_camera import CameraService
-from backend.utils.api_response import ApiResponse
 from backend.utils.api_envelope import send
 
 
@@ -21,14 +20,19 @@ class CameraController:
 
     @staticmethod
     @router.get(
-        "/pictures/{picture_id}",
+        "/pictures/capture",
         tags=["camera"],
-        response_model=ApiResponse[dict[str, int | str]],
-        responses={401: {"description": "The client IP does not own the session."}},
+        response_class=Response,
+        responses={
+            200: {"content": {"image/jpeg": {}}},
+            401: {"description": "The client IP does not own the session."},
+            503: {"description": "Camera capture is unavailable."},
+        },
         dependencies=[Depends(require_session_owner)],
     )
-    async def get_picture(
-        picture_id: int = Path(gt=0),
-    ) -> ApiResponse[dict[str, int | str]] | Response:
-        """Return the requested picture metadata, if it exists."""
-        return send(CameraController._service.get_picture(picture_id))
+    def capture_image() -> Response:
+        """Capture and return the current image as JPEG data."""
+        result = CameraController._service.capture_image()
+        if result.is_failure:
+            return send(result)
+        return Response(content=result.value, media_type="image/jpeg")

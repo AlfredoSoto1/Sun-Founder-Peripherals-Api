@@ -24,5 +24,10 @@ class BuzzerService:
             return Result.fail(
                 AppError.service_unavailable("Buzzer hardware is not configured.")
             )
-        self._hardware.set_active(active)
+        try:
+            self._hardware.set_active(active)
+        except Exception:
+            return Result.fail(
+                AppError.service_unavailable("Unable to control the buzzer.")
+            )
         return Result.ok({"active": active})

@@ -1,5 +1,9 @@
 """Create and expose the FastAPI application."""
 
+import logging
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse, Response
 from starlette.exceptions import HTTPException as StarletteHTTPException
@@ -9,7 +13,10 @@ from backend.controller.controller_buzzer import BuzzerController
 from backend.controller.controller_servo import ServoController
 from backend.controller.controller_session import SessionController
 from backend.controller.controller_ultrasonic import UltrasonicController
-from backend.repository.repository_camera import CameraRepository
+from backend.hardware.hw_buzzer import RaspberryPiActiveBuzzer
+from backend.hardware.hw_camera import RaspberryPiCamera
+from backend.hardware.hw_servo import RaspberryPiGateServo
+from backend.hardware.hw_ultrasonic import RaspberryPiUltrasonicSensors
 from backend.repository.repository_session import SessionRepository
 from backend.service.service_camera import CameraService
 from backend.service.service_buzzer import BuzzerService
@@ -22,6 +29,9 @@ from backend.utils.api_error import AppError
 from backend.utils.api_envelope import send
 from backend.utils.api_response import ApiResponse, ErrorInfo
 from backend.utils.api_result import Result
+
+
+_LOGGER = logging.getLogger(__name__)
 
 
 async def handle_session_authorization_error(
@@ -52,8 +62,38 @@ async def handle_http_exception(
 
 
 def create_app() -> FastAPI:
-    """Build the application and wire the camera feature dependencies."""
-    app = FastAPI(title="Sun Founder Peripherals API", version="0.1.0")
+    """Build the application and wire its controller, service, and hardware layers."""
+    camera_hardware = RaspberryPiCamera()
+    ultrasonic_hardware = RaspberryPiUltrasonicSensors()
+    buzzer_hardware = RaspberryPiActiveBuzzer()
+    servo_hardware = RaspberryPiGateServo()
+    hardware_adapters = (
+        camera_hardware,
+        ultrasonic_hardware,
+        buzzer_hardware,
+        servo_hardware,
+    )
+
+    @asynccontextmanager
+    async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
+        try:
+            yield
+        finally:
+            for adapter in hardware_adapters:
+                try:
+                    adapter.close()
+                except Exception:
+                    _LOGGER.exception(
+                        "Failed to close hardware adapter %s.",
+                        type(adapter).__name__,
+                    )
+
+    app = FastAPI(
+        title="Sun Founder Peripherals API",
+        version="0.1.0",
+        lifespan=lifespan,
+    )
+    app.state.hardware_adapters = hardware_adapters
     app.add_exception_handler(
         SessionAuthorizationError,
         handle_session_authorization_error,
@@ -63,18 +103,19 @@ def create_app() -> FastAPI:
         handle_http_exception,
     )
 
-    repository = CameraRepository()
-    service = CameraService(repository)
-    controller = CameraController(service)
-    app.include_router(controller.router)
+    camera_service = CameraService(camera_hardware)
+    camera_controller = CameraController(camera_service)
+    app.include_router(camera_controller.router)
 
-    ultrasonic_controller = UltrasonicController(UltrasonicService())
+    ultrasonic_controller = UltrasonicController(
+        UltrasonicService(ultrasonic_hardware)
+    )
     app.include_router(ultrasonic_controller.router)
 
-    buzzer_controller = BuzzerController(BuzzerService())
+    buzzer_controller = BuzzerController(BuzzerService(buzzer_hardware))
     app.include_router(buzzer_controller.router)
 
-    servo_controller = ServoController(ServoService())
+    servo_controller = ServoController(ServoService(servo_hardware))
     app.include_router(servo_controller.router)
 
     session_repository = SessionRepository(Database())

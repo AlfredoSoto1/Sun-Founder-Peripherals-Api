@@ -26,7 +26,12 @@ class ServoService:
             return Result.fail(
                 AppError.service_unavailable("Servo hardware is not configured.")
             )
-        self._hardware.open_gate()
+        try:
+            self._hardware.open_gate()
+        except Exception:
+            return Result.fail(
+                AppError.service_unavailable("Unable to open the gate.")
+            )
         return Result.ok({"open": True})
 
     def close_gate(self) -> Result[dict[str, bool], AppError]:
@@ -35,5 +40,10 @@ class ServoService:
             return Result.fail(
                 AppError.service_unavailable("Servo hardware is not configured.")
             )
-        self._hardware.close_gate()
+        try:
+            self._hardware.close_gate()
+        except Exception:
+            return Result.fail(
+                AppError.service_unavailable("Unable to close the gate.")
+            )
         return Result.ok({"open": False})
