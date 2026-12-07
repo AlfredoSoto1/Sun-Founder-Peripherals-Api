@@ -6,7 +6,6 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from backend.controller.controller_camera import CameraController
 from backend.controller.controller_buzzer import BuzzerController
-from backend.controller.controller_robot import RobotController
 from backend.controller.controller_servo import ServoController
 from backend.controller.controller_session import SessionController
 from backend.controller.controller_ultrasonic import UltrasonicController
@@ -14,7 +13,6 @@ from backend.repository.repository_camera import CameraRepository
 from backend.repository.repository_session import SessionRepository
 from backend.service.service_camera import CameraService
 from backend.service.service_buzzer import BuzzerService
-from backend.service.service_robot import RobotService
 from backend.service.service_servo import ServoService
 from backend.service.service_session import SessionService
 from backend.service.service_ultrasonic import UltrasonicService
@@ -69,9 +67,6 @@ def create_app() -> FastAPI:
     service = CameraService(repository)
     controller = CameraController(service)
     app.include_router(controller.router)
-
-    robot_controller = RobotController(RobotService())
-    app.include_router(robot_controller.router)
 
     ultrasonic_controller = UltrasonicController(UltrasonicService())
     app.include_router(ultrasonic_controller.router)

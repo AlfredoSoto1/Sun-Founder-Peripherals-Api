@@ -41,7 +41,7 @@ The API allows one client IP to hold the active session at a time. `POST /sessio
 
 ### Peripheral endpoints
 
-All peripheral endpoints require the active session owner. Camera image retrieval is `GET /pictures/{picture_id}`. Robot operations are `POST /robot/reset` and `POST /robot/coordinates` with an `x` and `y` JSON body. Read the ultrasonic sensor with `GET /ultrasonic/read`; set an active buzzer with `PUT /buzzer` and an `active` boolean JSON body; open and close the servo gate with `POST /gate/open` and `POST /gate/close`. The hardware routes return `503 Service Unavailable` until their Raspberry Pi GPIO adapters are configured.
+All peripheral endpoints require the active session owner. Camera image retrieval is `GET /pictures/{picture_id}`. Read the ultrasonic sensor with `GET /ultrasonic/read`; set an active buzzer with `PUT /buzzer` and an `active` boolean JSON body; open and close the servo gate with `POST /gate/open` and `POST /gate/close`. The hardware routes return `503 Service Unavailable` until their Raspberry Pi GPIO adapters are configured.
 
 ### Raspberry Pi 5 GPIO setup
 
