@@ -58,3 +58,61 @@ Acquire a session before using peripheral routes. Only the owning client IP can 
 | `POST /gate/close` | Close the gate. |
 
 The camera response includes `jpeg_base64` and `image_buffer_base64`. Decode the RGB buffer from base64 and reshape it using `image_buffer_shape`; its dtype is `uint8` and color format is `RGB`.
+
+
+
+## Ultrasonic sensors
+
+The API supports two ultrasonic sensors (IDs 1 and 2).
+Distance measurements are returned in centimeters,
+rounded to two decimal places.
+
+Acquire a session before requesting a sensor reading.
+
+### Example response
+
+Request: `GET /sensors/ultrasonic/1`
+
+```json
+{
+    "status": "success",
+    "data": {
+        "sensor_id": 1,
+        "distance_cm": 15.4
+    },
+    "error": null
+}
+```
+
+### Response codes
+
+| Code | Description |
+| --- | --- |
+| 200 | Distance successfully retrieved. |
+| 401 | Client does not own the active session. |
+| 404 | Invalid sensor ID. |
+| 503 | Sensor unavailable or unable to provide a reading. |
+
+### Software testing
+
+Two test scripts are provided to validate the ultrasonic API
+without requiring physical sensors.
+
+With the API running on localhost without GPIO hardware:
+
+```bash
+python test_ultrasonic.py
+```
+
+Stop the server before running the simulated distance tests:
+
+```bash
+python test_ultrasonic_mock.py
+```
+
+Both scripts validate session authorization, error handling,
+and simulated distance responses. All nine software tests
+passed during local validation.
+
+Physical sensor accuracy and interference between sensors
+require separate hardware testing.
