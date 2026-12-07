@@ -45,7 +45,7 @@ The pin assignments are hardcoded in [hw_buzzer.py](backend/hardware/hw_buzzer.p
 | `POST /sessions/acquire` | Acquire the session for the requesting client IP if it is available. |
 | `DELETE /sessions/drop` | Release the session owned by the requesting client IP. |
 
-Acquire a session before using peripheral routes. Only the owning client IP can use them.
+Acquire a session before using peripheral routes. Only the owning client IP can use them. The session expires after two minutes without an authorized API call; each call restarts the idle timer when it finishes. Once it expires, the client must acquire a new session before using the peripherals again.
 
 ## Peripheral routes
 
