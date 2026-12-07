@@ -18,15 +18,15 @@ class CameraService:
     def __init__(self, hardware: CameraHardware | None = None) -> None:
         self._hardware = hardware
 
-    def capture_image(self) -> Result[bytes, AppError]:
-        """Capture a JPEG, or report that the camera could not provide one."""
+    def capture_image(self) -> Result[tuple[bytes, object], AppError]:
+        """Capture JPEG and RGB image data, or report a camera failure."""
         if self._hardware is None:
             return Result.fail(
                 AppError.service_unavailable("Camera hardware is not configured.")
             )
 
         try:
-            jpeg, _image_buffer = self._hardware.capture_image()
+            jpeg, image_buffer = self._hardware.capture_image()
         except Exception:
             return Result.fail(
                 AppError.service_unavailable("Unable to capture an image.")
@@ -36,4 +36,4 @@ class CameraService:
             return Result.fail(
                 AppError.service_unavailable("Camera returned an empty image.")
             )
-        return Result.ok(jpeg)
+        return Result.ok((jpeg, image_buffer))

@@ -42,8 +42,10 @@ The pin assignments are hardcoded in [hw_buzzer.py](backend/hardware/hw_buzzer.p
 
 | Request | Action |
 | --- | --- |
-| `GET /pictures/capture` | Capture a JPEG image. |
+| `GET /pictures/capture` | Capture a JPEG and RGB image buffer, returned as base64 JSON fields with shape, dtype, and color format. |
 | `GET /sensors/ultrasonic/1` or `/2` | Read the selected sensor in centimeters. |
 | `PUT /buzzer` with `{"active": true}` or `{"active": false}` | Turn the active buzzer on or off. |
 | `POST /gate/open` | Open the gate. |
 | `POST /gate/close` | Close the gate. |
+
+The camera response includes `jpeg_base64` and `image_buffer_base64`. Decode the RGB buffer from base64 and reshape it using `image_buffer_shape`; its dtype is `uint8` and color format is `RGB`.
