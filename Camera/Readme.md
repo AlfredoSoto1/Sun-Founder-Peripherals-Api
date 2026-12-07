@@ -1,5 +1,7 @@
 # Raspberry Pi Camera Module
 
+THIS FOLDER IS OLD CODE USED FOR TESTING, THIS WILL BE REMOVED
+
 ## Overview
 
 This module provides on-demand image capture from a USB
