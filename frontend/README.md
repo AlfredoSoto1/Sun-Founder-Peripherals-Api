@@ -28,7 +28,7 @@ try:
     reading = client.read_ultrasonic(1)
     print(f"{reading.distance_cm} cm")
 
-    client.set_buzzer(True)
+    client.set_buzzer(True, duration_seconds=2)
     client.open_gate()
 
     capture = client.capture_image()
@@ -38,7 +38,7 @@ finally:
     client.drop_session()
 ```
 
-Available methods are `acquire_session`, `drop_session`, `capture_image`, `read_ultrasonic(1 or 2)`, `set_buzzer(bool)`, `open_gate`, and `close_gate`.
+Available methods are `acquire_session`, `drop_session`, `capture_image`, `read_ultrasonic(1 or 2)`, `set_buzzer(bool, duration_seconds=None)`, `open_gate`, and `close_gate`. Set `duration_seconds` to a value greater than 0 and at most 120 to turn the buzzer off automatically. Leave it out to keep the buzzer active until another command changes its state.
 
 `capture_image()` returns a `CameraCapture` with JPEG `bytes` and the RGB pixel buffer as row-major `uint8` `bytes`. `shape` is `(height, width, 3)`. Call `to_numpy()` to get a writable RGB ndarray.
 

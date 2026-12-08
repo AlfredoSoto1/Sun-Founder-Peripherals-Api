@@ -98,14 +98,31 @@ class PeripheralsClient:
             distance_cm=distance_cm,
         )
 
-    def set_buzzer(self, active: bool) -> BuzzerResult:
-        """Turn the active buzzer on or off."""
+    def set_buzzer(
+        self,
+        active: bool,
+        duration_seconds: float | None = None,
+    ) -> BuzzerResult:
+        """Turn the active buzzer on or off, optionally for a duration."""
         if not isinstance(active, bool):
             raise TypeError("active must be a bool.")
+        if duration_seconds is not None:
+            if isinstance(duration_seconds, bool) or not isinstance(
+                duration_seconds, (int, float)
+            ):
+                raise TypeError("duration_seconds must be a number or None.")
+            if duration_seconds <= 0 or duration_seconds > 120:
+                raise ValueError("duration_seconds must be greater than 0 and at most 120.")
+            if not active:
+                raise ValueError("duration_seconds can only be set when turning the buzzer on.")
+
+        body: dict[str, Any] = {"active": active}
+        if duration_seconds is not None:
+            body["duration_seconds"] = duration_seconds
         data = self._request(
             "PUT",
             "/buzzer",
-            body={"active": active},
+            body=body,
         )
         return BuzzerResult(active=_require_bool(data, "active"))
 
