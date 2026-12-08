@@ -22,6 +22,25 @@ python -m uvicorn backend.main:app --host 0.0.0.0 --port 8000
 
 Open `http://<pi-ip>:8000/docs` to see and use the API.
 
+## Client library
+
+The dependency-free Python API client is in [`frontend/`](frontend/). Install it with `python -m pip install ./frontend`; see [frontend/README.md](frontend/README.md) for all methods.
+
+```python
+from peripherals_client import PeripheralsClient
+
+client = PeripheralsClient("http://<pi-ip>:8000")
+client.acquire_session()
+try:
+    reading = client.read_ultrasonic(1)
+    print(f"Distance: {reading.distance_cm} cm")
+
+    capture = client.capture_image()
+    print(f"JPEG: {len(capture.jpeg)} bytes; RGB shape: {capture.shape}")
+finally:
+    client.drop_session()
+```
+
 ## Hardware connections
 
 Pin numbers below use **BCM GPIO numbering**, not the physical header pin numbers.
