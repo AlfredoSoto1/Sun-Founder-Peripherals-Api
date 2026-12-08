@@ -1,8 +1,9 @@
 """Create and expose the FastAPI application."""
 
+import asyncio
 import logging
 from collections.abc import AsyncIterator
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, suppress
 
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse, Response
@@ -73,12 +74,27 @@ def create_app() -> FastAPI:
         buzzer_hardware,
         servo_hardware,
     )
+    session_repository = SessionRepository(Database())
+    session_service = SessionService(session_repository)
+
+    async def clear_idle_sessions() -> None:
+        """Release the session slot even if no further requests arrive."""
+        while True:
+            await asyncio.sleep(1)
+            try:
+                await asyncio.to_thread(session_service.expire_idle)
+            except Exception:
+                _LOGGER.exception("Failed to expire an idle session.")
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
+        cleanup_task = asyncio.create_task(clear_idle_sessions())
         try:
             yield
         finally:
+            cleanup_task.cancel()
+            with suppress(asyncio.CancelledError):
+                await cleanup_task
             for adapter in hardware_adapters:
                 try:
                     adapter.close()
@@ -94,6 +110,21 @@ def create_app() -> FastAPI:
         lifespan=lifespan,
     )
     app.state.hardware_adapters = hardware_adapters
+    app.state.session_service = session_service
+
+    @app.middleware("http")
+    async def refresh_session_after_request(request: Request, call_next) -> Response:
+        """Count inactivity from the end of the last authorized API call."""
+        try:
+            return await call_next(request)
+        finally:
+            owner_ip = getattr(request.state, "session_owner_ip", None)
+            if owner_ip is not None:
+                try:
+                    await asyncio.to_thread(session_service.refresh_activity, owner_ip)
+                except Exception:
+                    _LOGGER.exception("Failed to refresh session activity.")
+
     app.add_exception_handler(
         SessionAuthorizationError,
         handle_session_authorization_error,
@@ -118,9 +149,6 @@ def create_app() -> FastAPI:
     servo_controller = ServoController(ServoService(servo_hardware))
     app.include_router(servo_controller.router)
 
-    session_repository = SessionRepository(Database())
-    session_service = SessionService(session_repository)
-    app.state.session_service = session_service
     session_controller = SessionController(session_service)
     app.include_router(session_controller.router)
 

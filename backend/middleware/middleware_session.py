@@ -41,7 +41,8 @@ def require_session_owner(request: Request) -> None:
     client_ip = _get_client_ip(request)
     request.state.client_ip = client_ip
 
-    if not _get_session_service(request).is_owned_by(client_ip):
+    if not _get_session_service(request).authorize_owner(client_ip):
         raise SessionAuthorizationError(
             "This client IP does not own the active session."
         )
+    request.state.session_owner_ip = client_ip

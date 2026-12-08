@@ -9,7 +9,9 @@ from backend.utils.api_result import Result
 class BuzzerHardware(Protocol):
     """Hardware operation required by the active buzzer service."""
 
-    def set_active(self, active: bool) -> None: ...
+    def set_active(
+        self, active: bool, duration_seconds: float | None = None
+    ) -> None: ...
 
 
 class BuzzerService:
@@ -18,14 +20,16 @@ class BuzzerService:
     def __init__(self, hardware: BuzzerHardware | None = None) -> None:
         self._hardware = hardware
 
-    def set_active(self, active: bool) -> Result[dict[str, bool], AppError]:
+    def set_active(
+        self, active: bool, duration_seconds: float | None = None
+    ) -> Result[dict[str, bool], AppError]:
         """Set the buzzer state, or report that hardware is not configured."""
         if self._hardware is None:
             return Result.fail(
                 AppError.service_unavailable("Buzzer hardware is not configured.")
             )
         try:
-            self._hardware.set_active(active)
+            self._hardware.set_active(active, duration_seconds)
         except Exception:
             return Result.fail(
                 AppError.service_unavailable("Unable to control the buzzer.")

@@ -13,14 +13,24 @@ class SessionService:
 
     def is_acquired(self) -> bool:
         """Return whether any IP currently owns the singleton session slot."""
+        self.expire_idle()
         return self._repository.has_active_session()
 
-    def is_owned_by(self, ip_address: str) -> bool:
-        """Return whether the active session is owned by the given IP."""
-        return self._repository.is_owned_by(ip_address)
+    def authorize_owner(self, ip_address: str) -> bool:
+        """Authorize an owner and reset the idle clock for its request."""
+        return self._repository.refresh_if_active(ip_address)
+
+    def refresh_activity(self, ip_address: str) -> None:
+        """Restart the idle clock when an authorized request finishes."""
+        self._repository.refresh_if_active(ip_address)
+
+    def expire_idle(self) -> None:
+        """Release a session that has been idle for two minutes."""
+        self._repository.expire_idle()
 
     def acquire(self, ip_address: str) -> Result[dict[str, bool], AppError]:
         """Acquire the empty session slot or return unauthorized if occupied."""
+        self.expire_idle()
         if not self._repository.acquire(ip_address):
             return Result.fail(
                 AppError.unauthorized(

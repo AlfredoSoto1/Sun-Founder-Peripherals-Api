@@ -64,7 +64,7 @@ The pin assignments are hardcoded in [hw_buzzer.py](backend/hardware/hw_buzzer.p
 | `POST /sessions/acquire` | Acquire the session for the requesting client IP if it is available. |
 | `DELETE /sessions/drop` | Release the session owned by the requesting client IP. |
 
-Acquire a session before using peripheral routes. Only the owning client IP can use them.
+Acquire a session before using peripheral routes. Only the owning client IP can use them. The session expires after two minutes without an authorized API call; each call restarts the idle timer when it finishes. Once it expires, the client must acquire a new session before using the peripherals again.
 
 ## Peripheral routes
 
@@ -72,8 +72,69 @@ Acquire a session before using peripheral routes. Only the owning client IP can 
 | --- | --- |
 | `GET /pictures/capture` | Capture a JPEG and RGB image buffer, returned as base64 JSON fields with shape, dtype, and color format. |
 | `GET /sensors/ultrasonic/1` or `/2` | Read the selected sensor in centimeters. |
-| `PUT /buzzer` with `{"active": true}` or `{"active": false}` | Turn the active buzzer on or off. |
+| `PUT /buzzer` with `{"active": true, "duration_seconds": 5}` | Turn on the active buzzer for five seconds, then turn it off automatically. |
+| `PUT /buzzer` with `{"active": true}` or `{"active": false}` | Turn the active buzzer on or off until another command changes its state. |
 | `POST /gate/open` | Open the gate. |
 | `POST /gate/close` | Close the gate. |
 
 The camera response includes `jpeg_base64` and `image_buffer_base64`. Decode the RGB buffer from base64 and reshape it using `image_buffer_shape`; its dtype is `uint8` and color format is `RGB`.
+
+For timed buzzer activation, `duration_seconds` must be greater than 0 and at most 120. Sending a new buzzer command cancels the previous automatic shutoff. Omit `duration_seconds` when turning the buzzer off.
+
+
+
+## Ultrasonic sensors
+
+The API supports two ultrasonic sensors (IDs 1 and 2).
+Distance measurements are returned in centimeters,
+rounded to two decimal places.
+
+Acquire a session before requesting a sensor reading.
+
+### Example response
+
+Request: `GET /sensors/ultrasonic/1`
+
+```json
+{
+    "status": "success",
+    "data": {
+        "sensor_id": 1,
+        "distance_cm": 15.4
+    },
+    "error": null
+}
+```
+
+### Response codes
+
+| Code | Description |
+| --- | --- |
+| 200 | Distance successfully retrieved. |
+| 401 | Client does not own the active session. |
+| 404 | Invalid sensor ID. |
+| 503 | Sensor unavailable or unable to provide a reading. |
+
+### Software testing
+
+Two test scripts are provided to validate the ultrasonic API
+without requiring physical sensors.
+
+With the API running on localhost without GPIO hardware:
+
+```bash
+python test_ultrasonic.py
+```
+
+Stop the server before running the simulated distance tests:
+
+```bash
+python test_ultrasonic_mock.py
+```
+
+Both scripts validate session authorization, error handling,
+and simulated distance responses. All nine software tests
+passed during local validation.
+
+Physical sensor accuracy and interference between sensors
+require separate hardware testing.

@@ -30,5 +30,9 @@ class BuzzerController:
     def set_active_buzzer(
         state: BuzzerStateRequest,
     ) -> ApiResponse[dict[str, bool]] | Response:
-        """Turn the active buzzer on or off."""
-        return send(BuzzerController._service.set_active(state.active))
+        """Turn the buzzer on, optionally for a duration, or turn it off."""
+        return send(
+            BuzzerController._service.set_active(
+                state.active, state.duration_seconds
+            )
+        )
