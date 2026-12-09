@@ -7,6 +7,8 @@ from backend.hardware.hw_raspberry_pi_5 import configure_gpio
 
 
 SERVO_PIN = 18
+SERVO_MIN_PULSE_WIDTH_SECONDS = 1300 / 1_000_000
+SERVO_MAX_PULSE_WIDTH_SECONDS = 1700 / 1_000_000
 SERVO_STEP_DELAY_SECONDS = 0.5
 SERVO_MOVEMENT_STEPS = 3
 
@@ -42,13 +44,11 @@ class RaspberryPiGateServo:
         if self._servo is None:
             configure_gpio()
             from gpiozero import Servo
-            correction = 0.45
-            min_pulse_width = (2+ correction) / 1000
-            max_pulse_width = (1-correction) / 1000
+
             self._servo = Servo(
                 self._pin,
-                min_pulse_width=min_pulse_width,
-                max_pulse_width=max_pulse_width,
+                min_pulse_width=SERVO_MIN_PULSE_WIDTH_SECONDS,
+                max_pulse_width=SERVO_MAX_PULSE_WIDTH_SECONDS,
             )
         return self._servo
 
