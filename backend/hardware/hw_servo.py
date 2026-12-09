@@ -7,8 +7,8 @@ from backend.hardware.hw_raspberry_pi_5 import configure_gpio
 
 
 SERVO_PIN = 18
-SERVO_MIN_PULSE_WIDTH_SECONDS = 1250 / 1_000_000
-SERVO_MAX_PULSE_WIDTH_SECONDS = 1800 / 1_000_000
+SERVO_MIN_PULSE_WIDTH_SECONDS = (1.0 - 0.45) / 1000
+SERVO_MAX_PULSE_WIDTH_SECONDS = (2.0 + 0.45) / 1000
 SERVO_STEP_DELAY_SECONDS = 0.5
 SERVO_MOVEMENT_STEPS = 4
 
@@ -23,12 +23,12 @@ class RaspberryPiGateServo:
         self._position = -1.0
 
     def open_gate(self) -> None:
-        """Move the servo to the open position in three gradual steps."""
+        """Move the servo from minimum to its 90-degree midpoint in four steps."""
         with self._lock:
-            self._move_to(1.0)
+            self._move_to(0.0)
 
     def close_gate(self) -> None:
-        """Move the servo to the closed position in three gradual steps."""
+        """Move the servo to its minimum position in four gradual steps."""
         with self._lock:
             self._move_to(-1.0)
 
@@ -49,6 +49,7 @@ class RaspberryPiGateServo:
                 self._pin,
                 min_pulse_width=SERVO_MIN_PULSE_WIDTH_SECONDS,
                 max_pulse_width=SERVO_MAX_PULSE_WIDTH_SECONDS,
+                initial_value=-1.0,
             )
         return self._servo
 

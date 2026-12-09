@@ -55,7 +55,7 @@ Pin numbers below use **BCM GPIO numbering**, not the physical header pin number
 
 Use a voltage divider or level shifter if an ultrasonic sensor's echo output is 5 V. Check the wiring against your kit's [active buzzer](https://docs.sunfounder.com/projects/raphael-kit/en/latest/python_pi5/pi5_1.2.1_active_buzzer_python.html), [servo](https://docs.sunfounder.com/projects/raphael-kit/en/latest/python_pi5/pi5_1.3.2_servo_python.html), and [ultrasonic sensor](https://docs.sunfounder.com/projects/raphael-kit/en/latest/python_pi5/pi5_2.2.8_ultrasonic_sensor_module_python.html) instructions. Connect module grounds to Pi ground.
 
-The pin assignments are hardcoded in [hw_buzzer.py](backend/hardware/hw_buzzer.py), [hw_servo.py](backend/hardware/hw_servo.py), and [hw_ultrasonic.py](backend/hardware/hw_ultrasonic.py). If you change the wiring, update the matching pin value there. Gate open uses the servo's maximum position and close uses its minimum position; swap those calls in `hw_servo.py` if the gate moves in the opposite direction.
+The pin assignments are hardcoded in [hw_buzzer.py](backend/hardware/hw_buzzer.py), [hw_servo.py](backend/hardware/hw_servo.py), and [hw_ultrasonic.py](backend/hardware/hw_ultrasonic.py). If you change the wiring, update the matching pin value there. Gate open moves the servo to its midpoint (about 90 degrees) and close moves it to its minimum position; swap those positions in `hw_servo.py` if the gate moves in the opposite direction.
 
 ## Session routes
 
