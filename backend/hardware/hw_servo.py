@@ -42,9 +42,9 @@ class RaspberryPiGateServo:
         if self._servo is None:
             configure_gpio()
             from gpiozero import Servo
-
-            min_pulse_width = 1300 / 1_000_000
-            max_pulse_width = 1700 / 1_000_000
+            correction = 0.45
+            min_pulse_width = (2+ correction) / 1000
+            max_pulse_width = (1-correction) / 1000
             self._servo = Servo(
                 self._pin,
                 min_pulse_width=min_pulse_width,
