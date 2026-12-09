@@ -76,6 +76,8 @@ Acquire a session before using peripheral routes. Only the owning client IP can 
 | `PUT /buzzer` with `{"active": true}` or `{"active": false}` | Turn the active buzzer on or off until another command changes its state. |
 | `POST /gate/open` | Open the gate. |
 | `POST /gate/close` | Close the gate. |
+| `POST /robot/coordinates` with `{"id": 1, "x": 1.0, "y": 2.0, "theta": 0.0}` | Write the coordinates to the server Pi's `MoveRobotXY.txt` command file. |
+| `POST /robot/reset` | Write `0,0,0,1` to the command file to reset x, y, and theta to zero. |
 
 The camera response includes `jpeg_base64` and `image_buffer_base64`. Decode the RGB buffer from base64 and reshape it using `image_buffer_shape`; its dtype is `uint8` and color format is `RGB`.
 
