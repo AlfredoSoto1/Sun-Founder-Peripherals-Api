@@ -33,14 +33,13 @@ class CameraController:
         dependencies=[Depends(require_session_owner)],
     )
     def capture_image() -> Response:
-        """Capture a JPEG and its RGB buffer as base64 JSON data."""
+        """Capture an RGB buffer as base64 JSON data with its metadata."""
         result = CameraController._service.capture_image()
         if result.is_failure:
             return send(result)
 
-        jpeg, image_buffer = result.value
+        image_buffer = result.value
         data: dict[str, str | list[int]] = {
-            "jpeg_base64": b64encode(jpeg).decode("ascii"),
             "image_buffer_base64": b64encode(
                 image_buffer.tobytes(order="C")
             ).decode("ascii"),

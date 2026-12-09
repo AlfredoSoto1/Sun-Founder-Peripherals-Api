@@ -36,7 +36,7 @@ try:
     print(f"Distance: {reading.distance_cm} cm")
 
     capture = client.capture_image()
-    print(f"JPEG: {len(capture.jpeg)} bytes; RGB shape: {capture.shape}")
+    print(f"RGB: {len(capture.image_buffer)} bytes; shape: {capture.shape}")
 finally:
     client.drop_session()
 ```
@@ -70,7 +70,7 @@ Acquire a session before using peripheral routes. Only the owning client IP can 
 
 | Request | Action |
 | --- | --- |
-| `GET /pictures/capture` | Capture a JPEG and RGB image buffer, returned as base64 JSON fields with shape, dtype, and color format. |
+| `GET /pictures/capture` | Capture an RGB buffer, returned as base64 JSON data with shape, dtype, and color format. |
 | `GET /sensors/ultrasonic/1` or `/2` | Read the selected sensor in centimeters. |
 | `PUT /buzzer` with `{"active": true, "duration_seconds": 5}` | Turn on the active buzzer for five seconds, then turn it off automatically. |
 | `PUT /buzzer` with `{"active": true}` or `{"active": false}` | Turn the active buzzer on or off until another command changes its state. |
@@ -79,7 +79,7 @@ Acquire a session before using peripheral routes. Only the owning client IP can 
 | `POST /robot/coordinates` with `{"id": 1, "x": 1.0, "y": 2.0, "theta": 0.0}` | Write the coordinates to the server Pi's `MoveRobotXY.txt` command file. |
 | `POST /robot/reset` | Write `0,0,0,1` to the command file to reset x, y, and theta to zero. |
 
-The camera response includes `jpeg_base64` and `image_buffer_base64`. Decode the RGB buffer from base64 and reshape it using `image_buffer_shape`; its dtype is `uint8` and color format is `RGB`.
+The camera response includes only `image_buffer_base64` and its metadata; no JPEG is returned. Decode the RGB buffer from base64 and reshape it using `image_buffer_shape`; its dtype is `uint8` and color format is `RGB`.
 
 For timed buzzer activation, `duration_seconds` must be greater than 0 and at most 120. Sending a new buzzer command cancels the previous automatic shutoff. Omit `duration_seconds` when turning the buzzer off.
 

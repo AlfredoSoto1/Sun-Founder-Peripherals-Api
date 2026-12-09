@@ -15,17 +15,16 @@ if TYPE_CHECKING:
 IMAGE_WIDTH = 1920
 IMAGE_HEIGHT = 1080
 WARMUP_FRAMES = 10
-JPEG_QUALITY = 95
 
 _camera_lock = Lock()
 _logger = logging.getLogger(__name__)
 
 
 class RaspberryPiCamera:
-    """Capture one JPEG image and its RGB pixel buffer from a USB camera."""
+    """Capture one RGB pixel buffer from a USB camera."""
 
-    def capture_image(self) -> tuple[bytes, np.ndarray]:
-        """Return a JPEG and RGB buffer captured from the connected camera."""
+    def capture_image(self) -> np.ndarray:
+        """Return the RGB buffer captured from the connected camera."""
         try:
             import cv2
         except ImportError as error:
@@ -65,16 +64,8 @@ class RaspberryPiCamera:
                             IMAGE_WIDTH, IMAGE_HEIGHT, device,
                         )
 
-                    success, jpeg = cv2.imencode(
-                        ".jpg",
-                        frame,
-                        [cv2.IMWRITE_JPEG_QUALITY, JPEG_QUALITY],
-                    )
-                    if not success:
-                        raise RuntimeError("JPEG encoding failed.")
-
                     image_buffer = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
-                    return jpeg.tobytes(), image_buffer
+                    return image_buffer
                 except cv2.error as error:
                     raise RuntimeError(f"OpenCV camera error: {error}") from error
                 finally:

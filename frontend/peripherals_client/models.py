@@ -31,9 +31,8 @@ class GateResult:
 
 @dataclass(frozen=True, slots=True)
 class CameraCapture:
-    """JPEG bytes and the captured RGB image as row-major uint8 bytes."""
+    """The captured RGB buffer as row-major uint8 bytes with its metadata."""
 
-    jpeg: bytes
     image_buffer: bytes
     shape: tuple[int, int, int]
     dtype: str

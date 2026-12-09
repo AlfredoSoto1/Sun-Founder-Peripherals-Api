@@ -49,7 +49,7 @@ class PeripheralsClient:
         return SessionDropResult(dropped=_require_bool(data, "dropped"))
 
     def capture_image(self) -> CameraCapture:
-        """Capture JPEG and RGB data from the camera."""
+        """Capture the RGB buffer and its metadata from the camera."""
         data = _require_mapping(self._request("GET", "/pictures/capture"))
         shape_value = data.get("image_buffer_shape")
         if (
@@ -63,18 +63,16 @@ class PeripheralsClient:
             raise _invalid_response("Camera RGB metadata is invalid.", data)
 
         try:
-            jpeg = _decode_base64(data.get("jpeg_base64"))
             image_buffer = _decode_base64(data.get("image_buffer_base64"))
         except (binascii.Error, ValueError, TypeError) as error:
             raise _invalid_response("Camera image data is invalid.", data) from error
 
         shape = (shape_value[0], shape_value[1], shape_value[2])
         expected_length = shape[0] * shape[1] * shape[2]
-        if not jpeg or len(image_buffer) != expected_length:
+        if len(image_buffer) != expected_length:
             raise _invalid_response("Camera image data has an invalid size.", data)
 
         return CameraCapture(
-            jpeg=jpeg,
             image_buffer=image_buffer,
             shape=shape,
             dtype="uint8",
