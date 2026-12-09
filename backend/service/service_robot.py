@@ -47,7 +47,7 @@ class RobotService:
 
     def reset_robot(self) -> Result[dict[str, bool], AppError]:
         """Write the origin pose to the robot command file."""
-        result = self.send_coordinates(0, 0.625, 1.025, -1.5707963267948966)
+        result = self.send_coordinates(2, 0.625, 1.025, -1.5707963267948966)
         if result.is_failure:
             return Result.fail(result.error)
         return Result.ok({"reset": True})
