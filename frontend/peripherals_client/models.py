@@ -30,6 +30,21 @@ class GateResult:
 
 
 @dataclass(frozen=True, slots=True)
+class RobotCoordinatesResult:
+    """Coordinates accepted for writing to the robot command file."""
+
+    id: int
+    x: float
+    y: float
+    theta: float
+
+
+@dataclass(frozen=True, slots=True)
+class RobotResetResult:
+    reset: bool
+
+
+@dataclass(frozen=True, slots=True)
 class CameraCapture:
     """The captured RGB buffer as row-major uint8 bytes with its metadata."""
 

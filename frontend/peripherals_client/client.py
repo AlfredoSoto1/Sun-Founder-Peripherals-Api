@@ -5,6 +5,7 @@ from __future__ import annotations
 import base64
 import binascii
 import json
+import math
 from typing import Any
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
@@ -15,6 +16,8 @@ from .models import (
     BuzzerResult,
     CameraCapture,
     GateResult,
+    RobotCoordinatesResult,
+    RobotResetResult,
     SessionDropResult,
     SessionResult,
     UltrasonicReading,
@@ -22,7 +25,7 @@ from .models import (
 
 
 class PeripheralsClient:
-    """Call the session, camera, ultrasonic, buzzer, and gate API routes."""
+    """Call the session, camera, ultrasonic, buzzer, gate, and robot API routes."""
 
     def __init__(self, base_url: str, timeout: float = 10.0) -> None:
         if not isinstance(base_url, str) or not base_url.strip():
@@ -133,6 +136,42 @@ class PeripheralsClient:
         """Close the servo gate."""
         data = self._request("POST", "/gate/close")
         return GateResult(open=_require_bool(data, "open"))
+
+    def send_coordinates(
+        self, coordinate_id: int, x: float, y: float, theta: float,
+    ) -> RobotCoordinatesResult:
+        """Write a robot coordinate command through the API."""
+        if type(coordinate_id) is not int or coordinate_id < 0:
+            raise ValueError("coordinate_id must be a non-negative integer.")
+        for name, value in (("x", x), ("y", y), ("theta", theta)):
+            if isinstance(value, bool) or not isinstance(value, (int, float)):
+                raise TypeError(f"{name} must be a number.")
+            if not math.isfinite(value):
+                raise ValueError(f"{name} must be finite.")
+
+        data = _require_mapping(self._request(
+            "POST", "/robot/coordinates",
+            body={"id": coordinate_id, "x": x, "y": y, "theta": theta},
+        ))
+        if type(data.get("id")) is not int or data["id"] < 0:
+            raise _invalid_response("Robot coordinate ID is invalid.", data)
+        for name in ("x", "y", "theta"):
+            value = data.get(name)
+            if (
+                isinstance(value, bool)
+                or not isinstance(value, (int, float))
+                or not math.isfinite(value)
+            ):
+                raise _invalid_response("Robot coordinates are invalid.", data)
+        return RobotCoordinatesResult(
+            id=data["id"], x=float(data["x"]),
+            y=float(data["y"]), theta=float(data["theta"]),
+        )
+
+    def reset_robot(self) -> RobotResetResult:
+        """Write the server-configured reset pose through the API."""
+        data = self._request("POST", "/robot/reset")
+        return RobotResetResult(reset=_require_bool(data, "reset"))
 
     def _request(
         self,
