@@ -42,7 +42,7 @@ class RaspberryPiGateServo:
             correction = 0.45
             self._servo = Servo(
                 self._pin,
-                min_pulse_width=(1.0 - correction) / 1000,
-                max_pulse_width=(2.0 + correction) / 1000,
+                min_pulse_width=(.7 - correction) / 1000,
+                max_pulse_width=(1.7 + correction) / 1000,
             )
         return self._servo
