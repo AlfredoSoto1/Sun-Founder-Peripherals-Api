@@ -25,7 +25,7 @@ class RobotService:
         theta: float,
     ) -> Result[dict[str, int | float], AppError]:
         """Atomically replace the command file with the requested coordinates."""
-        command = f"coordinate_id\n{x},{y},{theta}\n"
+        command = f"{coordinate_id}\n{x},{y},{theta}\n"
         temporary_file = self._command_file.with_name(
             self._command_file.name + ".tmp"
         )
