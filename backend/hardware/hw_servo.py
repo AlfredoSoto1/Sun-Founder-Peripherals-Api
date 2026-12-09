@@ -24,7 +24,7 @@ class RaspberryPiGateServo:
     def close_gate(self) -> None:
         """Move the servo to the closed position."""
         with self._lock:
-            self._get_servo().min()
+            self._get_servo().mid()
 
     def close(self) -> None:
         """Release the GPIO resource if it was initialized."""
