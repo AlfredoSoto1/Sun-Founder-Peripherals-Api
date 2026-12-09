@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import glob
+import logging
 import os
 from threading import Lock
 from typing import TYPE_CHECKING
@@ -17,6 +18,7 @@ WARMUP_FRAMES = 10
 JPEG_QUALITY = 95
 
 _camera_lock = Lock()
+_logger = logging.getLogger(__name__)
 
 
 class RaspberryPiCamera:
@@ -42,6 +44,7 @@ class RaspberryPiCamera:
                     if not camera.isOpened():
                         continue
 
+                    camera.set(cv2.CAP_PROP_FOURCC, cv2.VideoWriter_fourcc(*"MJPG"))
                     camera.set(cv2.CAP_PROP_FRAME_WIDTH, IMAGE_WIDTH)
                     camera.set(cv2.CAP_PROP_FRAME_HEIGHT, IMAGE_HEIGHT)
 
@@ -52,6 +55,15 @@ class RaspberryPiCamera:
 
                     if not success or frame is None:
                         continue
+
+                    actual_height, actual_width = frame.shape[:2]
+                    if (actual_width, actual_height) != (IMAGE_WIDTH, IMAGE_HEIGHT):
+                        _logger.warning(
+                            "Camera %s returned %sx%s; requested %sx%s. "
+                            "Check supported formats with v4l2-ctl --list-formats-ext -d %s.",
+                            device, actual_width, actual_height,
+                            IMAGE_WIDTH, IMAGE_HEIGHT, device,
+                        )
 
                     success, jpeg = cv2.imencode(
                         ".jpg",
