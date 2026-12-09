@@ -1,11 +1,14 @@
 """Raspberry Pi adapter for a servo-driven gate."""
 
 from threading import Lock
+from time import sleep
 
 from backend.hardware.hw_raspberry_pi_5 import configure_gpio
 
 
 SERVO_PIN = 18
+SERVO_STEP_DELAY_SECONDS = 0.5
+SERVO_MOVEMENT_STEPS = 3
 
 
 class RaspberryPiGateServo:
@@ -15,16 +18,17 @@ class RaspberryPiGateServo:
         self._pin = SERVO_PIN
         self._servo = None
         self._lock = Lock()
+        self._position = -1.0
 
     def open_gate(self) -> None:
-        """Move the servo to the open position."""
+        """Move the servo to the open position in three gradual steps."""
         with self._lock:
-            self._get_servo().max()
+            self._move_to(1.0)
 
     def close_gate(self) -> None:
-        """Move the servo to the closed position."""
+        """Move the servo to the closed position in three gradual steps."""
         with self._lock:
-            self._get_servo().min()
+            self._move_to(-1.0)
 
     def close(self) -> None:
         """Release the GPIO resource if it was initialized."""
@@ -47,3 +51,13 @@ class RaspberryPiGateServo:
                 max_pulse_width=max_pulse_width,
             )
         return self._servo
+
+    def _move_to(self, target: float) -> None:
+        servo = self._get_servo()
+        start = self._position
+        step_size = (target - start) / SERVO_MOVEMENT_STEPS
+
+        for step in range(1, SERVO_MOVEMENT_STEPS + 1):
+            self._position = start + step_size * step
+            servo.value = self._position
+            sleep(SERVO_STEP_DELAY_SECONDS)
