@@ -77,7 +77,14 @@ Acquire a session before using peripheral routes. Only the owning client IP can 
 | `POST /gate/open` | Open the gate. |
 | `POST /gate/close` | Close the gate. |
 | `POST /robot/coordinates` with `{"id": 1, "x": 1.0, "y": 2.0, "theta": 0.0}` | Write the coordinates to the server Pi's `MoveRobotXY.txt` command file. |
-| `POST /robot/reset` | Write `0,0,0,1` to the command file to reset x, y, and theta to zero. |
+| `POST /robot/reset` | Write the server-configured reset pose to the command file. |
+
+Robot commands write the flag `coordinate_id` on the first line and `x,y,theta` on the second line:
+
+```text
+1
+1.0,2.0,0.0
+```
 
 The camera response includes only `image_buffer_base64` and its metadata; no JPEG is returned. Decode the RGB buffer from base64 and reshape it using `image_buffer_shape`; its dtype is `uint8` and color format is `RGB`.
 
