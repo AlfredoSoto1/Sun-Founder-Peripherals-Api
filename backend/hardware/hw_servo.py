@@ -22,7 +22,7 @@ class RaspberryPiGateServo:
         with self._lock:
             self._get_servo().max()
             sleep(2)
-            self._get_servo.detatch()  # Detach the servo to prevent jittering
+            self._get_servo().detach()  # Stop pulses after movement finishes.
 
 
     def close_gate(self) -> None:
@@ -30,7 +30,7 @@ class RaspberryPiGateServo:
         with self._lock:
             self._get_servo().mid()
             sleep(2)
-            self._get_servo.detatch()  # Detach the servo to prevent jittering
+            self._get_servo().detach()  # Stop pulses after movement finishes.
 
     def close(self) -> None:
         """Release the GPIO resource if it was initialized."""
