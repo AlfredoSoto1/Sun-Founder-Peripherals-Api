@@ -1,6 +1,7 @@
 """Raspberry Pi adapter for a servo-driven gate."""
 
 from threading import Lock
+from time import sleep
 
 from backend.hardware.hw_raspberry_pi_5 import configure_gpio
 
@@ -20,11 +21,16 @@ class RaspberryPiGateServo:
         """Move the servo to the open position."""
         with self._lock:
             self._get_servo().max()
+            sleep(2)
+            self._get_servo.detatch()  # Detach the servo to prevent jittering
+
 
     def close_gate(self) -> None:
         """Move the servo to the closed position."""
         with self._lock:
             self._get_servo().mid()
+            sleep(2)
+            self._get_servo.detatch()  # Detach the servo to prevent jittering
 
     def close(self) -> None:
         """Release the GPIO resource if it was initialized."""
